@@ -511,9 +511,12 @@ struct Activity: Identifiable {
             try p.run(); process = p; input = stdin; running = true; paused = false
             Thread { [weak self] in
                 var pending = Data()
-                while true {
+                // This thread never returns while the service runs, so its implicit
+                // autorelease pool is never drained. availableData hands back an
+                // autoreleased NSData (16 KB buffer) per read; drain it every iteration.
+                while autoreleasepool(invoking: { () -> Bool in
                     let chunk = stdout.fileHandleForReading.availableData
-                    if chunk.isEmpty { break }; pending.append(chunk)
+                    if chunk.isEmpty { return false }; pending.append(chunk)
                     while let newline = pending.firstIndex(of: 10) {
                         let line = Data(pending[..<newline]); pending.removeSubrange(...newline)
                         let message = try? JSONDecoder().decode(ServiceMessage.self, from: line)
@@ -524,7 +527,8 @@ struct Activity: Identifiable {
                         }
                     }
                     if pending.count > 262144 { pending.removeAll() }
-                }
+                    return true
+                }) {}
                 try? stdout.fileHandleForReading.close()
             }.start()
         } catch { self.error = LF("サービスを起動できません: %@", String(describing: error)) }
