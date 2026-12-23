@@ -25,7 +25,7 @@ Dial Studio is an unofficial macOS app for customizing the Ulanzi D100H. Assign 
 ./Scripts/build-app.sh
 ```
 
-Copy `dist/Dial Studio.app` to Applications and open it. The build is ad-hoc signed, not notarized. The app follows the macOS app language setting and supports English and Japanese.
+Copy `dist/Dial Studio.app` to Applications and open it. The build is signed with your Apple Development certificate if one is available, so macOS permissions persist across rebuilds; otherwise it is ad-hoc signed. Set `DIALSTUDIO_SIGN_IDENTITY` to choose a different identity (`-` for ad-hoc). It is not notarized. The app follows the macOS app language setting and supports English and Japanese.
 
 ## Get started
 
